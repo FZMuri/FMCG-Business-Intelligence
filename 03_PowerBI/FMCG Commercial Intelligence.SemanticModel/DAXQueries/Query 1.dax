@@ -1,0 +1,13 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+
+EVALUATE
+ROW(
+    "Total Sales Records", [Total Sales Records],
+    "Potential Stockout Records", [Potential Stockout Records],
+    "Potential Stockout Rate %", [Potential Stockout Rate %],
+    "Negative Quantity Exceptions", [Negative Quantity Exceptions],
+    "Negative Quantity Exception Rate %", [Negative Quantity Exception Rate %],
+    "Average Delivery Days", [Average Delivery Days],
+    "Promotion Record Rate %", [Promotion Record Rate %]
+)

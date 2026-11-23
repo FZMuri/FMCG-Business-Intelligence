@@ -50,6 +50,94 @@ table fact_sales
 		formatString: 0.00%
 		lineageTag: 11b06aa1-0a14-4d66-9ff7-646dbe50331e
 
+	/// Estimated sales value associated with rows marked promotional (promotion_flag = 1), evaluated within the current date, product, channel, region, and other report filters. This is an association metric, not causal promotional uplift, incremental sales, or ROI.
+	measure 'Promotional Estimated Sales' =
+			CALCULATE(
+			    [Estimated Sales Value],
+			    'fact_sales'[promotion_flag] = 1
+			)
+		formatString: #,##0.00
+		lineageTag: 4c11d785-2c76-4bac-8d26-4f902c24aeb2
+
+	/// Units sold on rows marked promotional (promotion_flag = 1), evaluated within the current date, product, channel, region, and other report filters. This is an association metric, not causal promotional uplift, incremental units, or ROI.
+	measure 'Promotional Units Sold' =
+			CALCULATE(
+			    [Total Units Sold],
+			    'fact_sales'[promotion_flag] = 1
+			)
+		formatString: #,##0
+		lineageTag: b282ce58-1ba2-4af5-b81a-33dc3c731411
+
+	/// Promotional Estimated Sales as a share of total Estimated Sales Value within the current report filters. The denominator includes promotional and non-promotional transactions by removing only promotion_flag filters; date, product, channel, region, and other filters remain active. This is a sales-mix association metric, not causal promotional uplift or ROI.
+	measure 'Promotional Sales Mix %' =
+			DIVIDE(
+			    [Promotional Estimated Sales],
+			    CALCULATE(
+			        [Estimated Sales Value],
+			        REMOVEFILTERS('fact_sales'[promotion_flag])
+			    )
+			)
+		formatString: 0.00%
+		lineageTag: c954f7fc-ef74-4354-a344-209597ee7952
+
+	/// Count of fact_sales records in the current filter context. This counts fact rows, not distinct sales orders or customers.
+	measure 'Total Sales Records' = COUNTROWS('fact_sales')
+		formatString: #,##0
+		lineageTag: 8c38f9cb-58ef-43ba-b8f6-1743a76352d4
+
+	/// Count of fact_sales rows flagged as potential stockouts within the current filter context. This is a record-level flag count; it does not confirm an out-of-stock event or represent lost sales.
+	measure 'Potential Stockout Records' =
+			CALCULATE(
+			    [Total Sales Records],
+			    KEEPFILTERS('fact_sales'[is_potential_stockout] = TRUE())
+			)
+		formatString: #,##0
+		lineageTag: 31046e85-0e62-4abb-b955-02480c607cfb
+
+	/// Potential-stockout-flagged fact rows divided by fact rows in the current filter context. This is a record-based rate, not SKU availability, inventory availability, or product stockout probability; the flag does not confirm lost sales or an actual out-of-stock event.
+	measure 'Potential Stockout Rate %' =
+			DIVIDE(
+			    [Potential Stockout Records],
+			    [Total Sales Records]
+			)
+		formatString: 0.00%
+		lineageTag: 3bbaa671-7a62-48a9-a3a2-5d002f8c3392
+
+	/// Count of fact_sales rows flagged for a negative-quantity exception within the current filter context. The flag identifies an exception only and does not establish that the transaction was a return.
+	measure 'Negative Quantity Exceptions' =
+			CALCULATE(
+			    [Total Sales Records],
+			    KEEPFILTERS('fact_sales'[is_negative_quantity_exception] = TRUE())
+			)
+		formatString: #,##0
+		lineageTag: 455c41de-840b-4430-88b2-9a2ea4dde780
+
+	/// Negative-quantity-exception-flagged fact rows divided by fact rows in the current filter context. This is a record-based exception rate; it does not establish that flagged quantities represent returns.
+	measure 'Negative Quantity Exception Rate %' =
+			DIVIDE(
+			    [Negative Quantity Exceptions],
+			    [Total Sales Records]
+			)
+		formatString: 0.0000%
+		lineageTag: ef251a3e-bfed-48a6-919a-d94b5a2ce1bc
+
+	/// Arithmetic average of nonblank delivery_days values for fact rows in the current filter context. The source definition does not establish this as an order-to-delivery SLA or a customer-experience measure.
+	measure 'Average Delivery Days' = AVERAGE('fact_sales'[delivery_days])
+		formatString: 0.00
+		lineageTag: 46c82869-4853-4817-81ed-bd58e9178716
+
+	/// Fact rows marked promotional (promotion_flag = 1) divided by fact rows in the current filter context. This is a record-based promotion rate, not a measure of promotional effectiveness, uplift, or ROI.
+	measure 'Promotion Record Rate %' =
+			DIVIDE(
+			    CALCULATE(
+			        [Total Sales Records],
+			        KEEPFILTERS('fact_sales'[promotion_flag] = 1)
+			    ),
+			    [Total Sales Records]
+			)
+		formatString: 0.00%
+		lineageTag: c40db71d-03cb-4f64-8498-24afcaae6a0c
+
 	column date_key
 		dataType: int64
 		formatString: 0
