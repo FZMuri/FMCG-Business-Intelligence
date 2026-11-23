@@ -16,6 +16,40 @@ table fact_sales
 		formatString: #,##0.00
 		lineageTag: 0b180468-8440-41a2-a733-abf7d55c0159
 
+	/// Estimated Sales Value for the corresponding date period one year earlier. Returns blank whenever the prior-year date set includes any date before 2022-01-21, because source sales are unavailable before that date; this suppresses affected comparisons rather than treating missing dates as zero sales. No currency unit is implied.
+	measure 'Previous Year Estimated Sales' =
+			VAR _PreviousYearDates = SAMEPERIODLASTYEAR('dim_date'[sales_date])
+			VAR _FirstPreviousYearDate = MINX(_PreviousYearDates, 'dim_date'[sales_date])
+			RETURN
+			    IF(
+			        ISBLANK(_FirstPreviousYearDate)
+			            || _FirstPreviousYearDate < DATE(2022, 1, 21),
+			        BLANK(),
+			        CALCULATE([Estimated Sales Value], _PreviousYearDates)
+			    )
+		formatString: #,##0.00
+		lineageTag: f895281a-4dec-4bfe-a1d5-d8291e048cd1
+
+	/// Estimated Sales Value accumulated from the start of the calendar year through the current date context. For 2022, this reflects partial observed coverage beginning 2022-01-21; dates from January 1 through January 20 are unavailable, not zero sales. No currency unit is implied.
+	measure 'YTD Estimated Sales' = TOTALYTD([Estimated Sales Value], 'dim_date'[sales_date])
+		formatString: #,##0.00
+		lineageTag: 5550477e-4249-4492-aeb0-c5b1c7a2d889
+
+	/// Percentage change in Estimated Sales Value versus the corresponding prior-year period. Returns blank whenever Previous Year Estimated Sales is blank, including comparisons whose prior-year dates include dates before 2022-01-21; DIVIDE also returns blank when prior-year sales is zero. No currency unit is implied.
+	measure 'YoY Estimated Sales Growth %' =
+			VAR _PreviousYearSales = [Previous Year Estimated Sales]
+			RETURN
+			    IF(
+			        ISBLANK(_PreviousYearSales),
+			        BLANK(),
+			        DIVIDE(
+			            [Estimated Sales Value] - _PreviousYearSales,
+			            _PreviousYearSales
+			        )
+			    )
+		formatString: 0.00%
+		lineageTag: 11b06aa1-0a14-4d66-9ff7-646dbe50331e
+
 	column date_key
 		dataType: int64
 		formatString: 0
