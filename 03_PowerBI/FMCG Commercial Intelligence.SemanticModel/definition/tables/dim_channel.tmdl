@@ -3,6 +3,7 @@ table dim_channel
 
 	column channel_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 2cca3218-c4bf-4886-ac2f-05fdb8cb520f
 		summarizeBy: none

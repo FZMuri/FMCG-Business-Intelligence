@@ -3,6 +3,7 @@ table dim_region
 
 	column region_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: c9dfbb1c-4a24-47b7-ba50-071f5ad15982
 		summarizeBy: none

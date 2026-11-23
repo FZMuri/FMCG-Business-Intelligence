@@ -3,6 +3,7 @@ table dim_pack_type
 
 	column pack_type_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 67c662e9-d229-46f9-8809-a848bc855fc9
 		summarizeBy: none

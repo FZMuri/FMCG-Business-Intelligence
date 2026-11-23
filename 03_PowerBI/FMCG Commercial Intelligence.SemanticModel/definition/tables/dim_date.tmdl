@@ -4,6 +4,7 @@ table dim_date
 
 	column date_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: afaf3753-7783-41ea-8d33-745e2e68695d
 		summarizeBy: none
@@ -53,6 +54,7 @@ table dim_date
 		lineageTag: bc436b2f-e8d9-4c26-aea3-1036bd89636c
 		summarizeBy: none
 		sourceColumn: month_name
+		sortByColumn: month_number
 
 		annotation SummarizationSetBy = Automatic
 

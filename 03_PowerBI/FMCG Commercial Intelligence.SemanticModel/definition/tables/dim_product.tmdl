@@ -3,6 +3,7 @@ table dim_product
 
 	column product_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: aa886ec7-e5d3-4633-a47b-686d22b89854
 		summarizeBy: none

@@ -4,16 +4,19 @@ table fact_sales
 	/// Sum of fact_sales[units_sold] across the current filter context. Assumes units_sold is an additive quantity at the fact_sales row grain.
 	measure 'Total Units Sold' = SUM(fact_sales[units_sold])
 		formatString: #,##0
+		displayFolder: 01 Sales Performance
 		lineageTag: 25e6a928-7d60-452e-a7cd-c66bc3466002
 
 	/// Sum of fact_sales[estimated_sales_value] across the current filter context. Represents the source-provided estimated sales value; currency and accounting treatment are unconfirmed, so no currency symbol is implied.
 	measure 'Estimated Sales Value' = SUM(fact_sales[estimated_sales_value])
 		formatString: #,##0.00
+		displayFolder: 01 Sales Performance
 		lineageTag: 4ea911f4-f2ea-46f3-9c5d-22729ca271db
 
 	/// Estimated Sales Value divided by Total Units Sold in the current filter context. Returns blank when Total Units Sold is zero or blank. No currency unit is implied because the source currency is unconfirmed.
 	measure 'Average Selling Price' = DIVIDE([Estimated Sales Value], [Total Units Sold])
 		formatString: #,##0.00
+		displayFolder: 01 Sales Performance
 		lineageTag: 0b180468-8440-41a2-a733-abf7d55c0159
 
 	/// Estimated Sales Value for the corresponding date period one year earlier. Returns blank whenever the prior-year date set includes any date before 2022-01-21, because source sales are unavailable before that date; this suppresses affected comparisons rather than treating missing dates as zero sales. No currency unit is implied.
@@ -28,11 +31,13 @@ table fact_sales
 			        CALCULATE([Estimated Sales Value], _PreviousYearDates)
 			    )
 		formatString: #,##0.00
+		displayFolder: 02 Time Intelligence
 		lineageTag: f895281a-4dec-4bfe-a1d5-d8291e048cd1
 
 	/// Estimated Sales Value accumulated from the start of the calendar year through the current date context. For 2022, this reflects partial observed coverage beginning 2022-01-21; dates from January 1 through January 20 are unavailable, not zero sales. No currency unit is implied.
 	measure 'YTD Estimated Sales' = TOTALYTD([Estimated Sales Value], 'dim_date'[sales_date])
 		formatString: #,##0.00
+		displayFolder: 02 Time Intelligence
 		lineageTag: 5550477e-4249-4492-aeb0-c5b1c7a2d889
 
 	/// Percentage change in Estimated Sales Value versus the corresponding prior-year period. Returns blank whenever Previous Year Estimated Sales is blank, including comparisons whose prior-year dates include dates before 2022-01-21; DIVIDE also returns blank when prior-year sales is zero. No currency unit is implied.
@@ -48,6 +53,7 @@ table fact_sales
 			        )
 			    )
 		formatString: 0.00%
+		displayFolder: 02 Time Intelligence
 		lineageTag: 11b06aa1-0a14-4d66-9ff7-646dbe50331e
 
 	/// Estimated sales value associated with rows marked promotional (promotion_flag = 1), evaluated within the current date, product, channel, region, and other report filters. This is an association metric, not causal promotional uplift, incremental sales, or ROI.
@@ -57,6 +63,7 @@ table fact_sales
 			    'fact_sales'[promotion_flag] = 1
 			)
 		formatString: #,##0.00
+		displayFolder: 03 Promotional Analytics
 		lineageTag: 4c11d785-2c76-4bac-8d26-4f902c24aeb2
 
 	/// Units sold on rows marked promotional (promotion_flag = 1), evaluated within the current date, product, channel, region, and other report filters. This is an association metric, not causal promotional uplift, incremental units, or ROI.
@@ -66,6 +73,7 @@ table fact_sales
 			    'fact_sales'[promotion_flag] = 1
 			)
 		formatString: #,##0
+		displayFolder: 03 Promotional Analytics
 		lineageTag: b282ce58-1ba2-4af5-b81a-33dc3c731411
 
 	/// Promotional Estimated Sales as a share of total Estimated Sales Value within the current report filters. The denominator includes promotional and non-promotional transactions by removing only promotion_flag filters; date, product, channel, region, and other filters remain active. This is a sales-mix association metric, not causal promotional uplift or ROI.
@@ -78,11 +86,13 @@ table fact_sales
 			    )
 			)
 		formatString: 0.00%
+		displayFolder: 03 Promotional Analytics
 		lineageTag: c954f7fc-ef74-4354-a344-209597ee7952
 
 	/// Count of fact_sales records in the current filter context. This counts fact rows, not distinct sales orders or customers.
 	measure 'Total Sales Records' = COUNTROWS('fact_sales')
 		formatString: #,##0
+		displayFolder: 06 Model Utilities
 		lineageTag: 8c38f9cb-58ef-43ba-b8f6-1743a76352d4
 
 	/// Count of fact_sales rows flagged as potential stockouts within the current filter context. This is a record-level flag count; it does not confirm an out-of-stock event or represent lost sales.
@@ -92,6 +102,7 @@ table fact_sales
 			    KEEPFILTERS('fact_sales'[is_potential_stockout] = TRUE())
 			)
 		formatString: #,##0
+		displayFolder: 04 Operational Intelligence
 		lineageTag: 31046e85-0e62-4abb-b955-02480c607cfb
 
 	/// Potential-stockout-flagged fact rows divided by fact rows in the current filter context. This is a record-based rate, not SKU availability, inventory availability, or product stockout probability; the flag does not confirm lost sales or an actual out-of-stock event.
@@ -101,6 +112,7 @@ table fact_sales
 			    [Total Sales Records]
 			)
 		formatString: 0.00%
+		displayFolder: 04 Operational Intelligence
 		lineageTag: 3bbaa671-7a62-48a9-a3a2-5d002f8c3392
 
 	/// Count of fact_sales rows flagged for a negative-quantity exception within the current filter context. The flag identifies an exception only and does not establish that the transaction was a return.
@@ -110,6 +122,7 @@ table fact_sales
 			    KEEPFILTERS('fact_sales'[is_negative_quantity_exception] = TRUE())
 			)
 		formatString: #,##0
+		displayFolder: 05 Data Quality
 		lineageTag: 455c41de-840b-4430-88b2-9a2ea4dde780
 
 	/// Negative-quantity-exception-flagged fact rows divided by fact rows in the current filter context. This is a record-based exception rate; it does not establish that flagged quantities represent returns.
@@ -119,11 +132,13 @@ table fact_sales
 			    [Total Sales Records]
 			)
 		formatString: 0.0000%
+		displayFolder: 05 Data Quality
 		lineageTag: ef251a3e-bfed-48a6-919a-d94b5a2ce1bc
 
 	/// Arithmetic average of nonblank delivery_days values for fact rows in the current filter context. The source definition does not establish this as an order-to-delivery SLA or a customer-experience measure.
 	measure 'Average Delivery Days' = AVERAGE('fact_sales'[delivery_days])
 		formatString: 0.00
+		displayFolder: 04 Operational Intelligence
 		lineageTag: 46c82869-4853-4817-81ed-bd58e9178716
 
 	/// Fact rows marked promotional (promotion_flag = 1) divided by fact rows in the current filter context. This is a record-based promotion rate, not a measure of promotional effectiveness, uplift, or ROI.
@@ -136,10 +151,12 @@ table fact_sales
 			    [Total Sales Records]
 			)
 		formatString: 0.00%
+		displayFolder: 03 Promotional Analytics
 		lineageTag: c40db71d-03cb-4f64-8498-24afcaae6a0c
 
 	column date_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 735b8a59-91ab-45db-a091-85d71ecf1230
 		summarizeBy: none
@@ -149,6 +166,7 @@ table fact_sales
 
 	column product_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: f36b165f-39a4-44b0-8fe3-9f23d33c7c0e
 		summarizeBy: none
@@ -158,6 +176,7 @@ table fact_sales
 
 	column channel_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 63c8f249-d75d-4e4e-bbeb-7fa922fba1b1
 		summarizeBy: none
@@ -167,6 +186,7 @@ table fact_sales
 
 	column region_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 3aaa3263-5355-4970-bf63-2eacf3b657d4
 		summarizeBy: none
@@ -176,6 +196,7 @@ table fact_sales
 
 	column pack_type_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: ea0ed0e9-ea44-4743-9b27-3ade08f1375d
 		summarizeBy: none
