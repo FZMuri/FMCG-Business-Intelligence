@@ -1,0 +1,6 @@
+/// Folder holding the Power BI parquet exports (must end with a backslash). Change it in Transform data > Manage parameters to refresh on another machine.
+expression DataFolder = "C:\Users\Administrator\Documents\FMCG Business Intelligence\01_Data\Processed\PowerBI\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d3f1c52-9b8e-4a61-a2f0-5c1e8d4b6a10
+
+	annotation PBI_ResultType = Text
+

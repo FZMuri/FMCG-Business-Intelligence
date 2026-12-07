@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["fact_sales","dim_channel","dim_date","dim_pack_type","dim_product","dim_region"]
+annotation PBI_QueryOrder = ["DataFolder","fact_sales","dim_channel","dim_date","dim_pack_type","dim_product","dim_region"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling","DaxQueryView_Desktop"]
 

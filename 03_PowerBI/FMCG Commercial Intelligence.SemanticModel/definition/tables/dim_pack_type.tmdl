@@ -23,7 +23,7 @@ table dim_pack_type
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents("C:\Users\Administrator\Documents\FMCG Business Intelligence\01_Data\Processed\PowerBI\dim_pack_type.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_pack_type.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
 				in
 				    Source
 

@@ -291,7 +291,7 @@ table fact_sales
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents("C:\Users\Administrator\Documents\FMCG Business Intelligence\01_Data\Processed\PowerBI\fact_sales.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_sales.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
 				in
 				    Source
 
