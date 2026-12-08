@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "FMCG Commercial Intelligence RLS"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "723717b6-3882-42b3-9f1d-fbd77c8853fa"
+  }
+}

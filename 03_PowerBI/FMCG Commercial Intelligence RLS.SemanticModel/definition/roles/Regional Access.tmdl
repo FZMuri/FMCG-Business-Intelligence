@@ -1,0 +1,18 @@
+/// Dynamic RLS: each signed-in user sees only the regions mapped to their user principal name in security_user_region. Users with no mapping see no sales rows.
+role 'Regional Access'
+	modelPermission: read
+
+	tablePermission dim_region =
+			VAR _CurrentUser = USERPRINCIPALNAME()
+			VAR _AllowedRegionKeys =
+			    CALCULATETABLE(
+			        VALUES(security_user_region[region_key]),
+			        security_user_region[user_email] = _CurrentUser
+			    )
+			RETURN
+			    dim_region[region_key] IN _AllowedRegionKeys
+
+	tablePermission security_user_region = security_user_region[user_email] = USERPRINCIPALNAME()
+
+	annotation PBI_Id = 1b868adc0bae4c909e1deeb679699b3d
+
