@@ -1,0 +1,55 @@
+/// Dummy user-to-region access list for dynamic row-level security. One row per user per region they may see; a user with several rows sees several regions. Replace these demo addresses with real Microsoft Entra user principal names before publishing.
+table security_user_region
+	isHidden
+	lineageTag: 4c99c9e3-70fb-45a5-bda6-7258ccd237e7
+
+	column user_email
+		dataType: string
+		isHidden
+		lineageTag: 73625c73-e6d4-4f69-9141-a87eaddceb24
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [user_email]
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 519ef66d-e1af-4039-8582-97017649f89b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [region_key]
+
+		annotation SummarizationSetBy = Automatic
+
+	column access_note
+		dataType: string
+		isHidden
+		lineageTag: 195ac4fb-1373-4899-9e4c-066cc8a04079
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [access_note]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition security_user_region = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "user_email", STRING,
+				    "region_key", INTEGER,
+				    "access_note", STRING,
+				    {
+				        { "central.manager@fmcg-demo.example", 1, "PL-Central only" },
+				        { "north.manager@fmcg-demo.example", 2, "PL-North only" },
+				        { "south.manager@fmcg-demo.example", 3, "PL-South only" },
+				        { "north.south.lead@fmcg-demo.example", 2, "PL-North and PL-South" },
+				        { "north.south.lead@fmcg-demo.example", 3, "PL-North and PL-South" },
+				        { "national.director@fmcg-demo.example", 1, "All regions" },
+				        { "national.director@fmcg-demo.example", 2, "All regions" },
+				        { "national.director@fmcg-demo.example", 3, "All regions" }
+				    }
+				)
+
